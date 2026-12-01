@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C# Array Boxes</title>
+<style>
+:root{--bg:#F3EFE6;--fg:#17202A;--card:#E4DDCC;--ac:#0B6A93;--hi:#9A5B00;--code:#0E141B;--cf:#F3EFE6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17202A;--fg:#F3EFE6;--card:#223344;--ac:#5BC0EB;--hi:#F2B134}}
+:root[data-theme="dark"]{--bg:#17202A;--fg:#F3EFE6;--card:#223344;--ac:#5BC0EB;--hi:#F2B134}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:560px;margin:0 auto;line-height:1.4}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px;color:var(--hi)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;gap:6px}
+.box{flex:1;border:3px solid var(--ac);border-radius:10px;background:transparent;color:var(--fg);padding:10px 0;text-align:center;font:inherit;cursor:pointer}
+.box.sel{background:var(--ac);color:var(--bg)}
+.v{display:block;font-size:24px;font-weight:700}.i{display:block;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.code{background:var(--code);color:var(--cf);border-radius:10px;padding:12px;font:15px ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;min-height:44px}
+button.b{background:var(--ac);color:var(--bg);border:0;border-radius:10px;padding:12px 14px;font:inherit;font-weight:600;margin:6px 6px 0 0;cursor:pointer}
+input{font:inherit;padding:10px;border-radius:10px;border:2px solid var(--ac);width:90px;background:var(--bg);color:var(--fg)}
+.ok{color:#2E8B57;font-weight:700}.no{color:#C0392B;font-weight:700}
+.err{color:#FF8A80}
+</style></head><body>
+<h1>Array Boxes</h1>
+<p style="margin:0">Tap a box, then try the buttons. Nothing here needs internet.</p>
+
+<div class="card"><h2>1. The array</h2>
+<div class="code" id="decl"></div>
+<div class="row" id="boxes" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>2. Read and write a box</h2>
+<div>Selected index: <b id="selI">0</b></div>
+<button class="b" id="read">Read it</button>
+<div style="margin-top:8px">New value: <input id="nv" type="number" value="100"> <button class="b" id="write">Write it</button></div>
+<button class="b" id="len">Show .Length</button>
+<button class="b" id="oob">Try scores[5]</button>
+<div class="code" id="out" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>3. Predict the output</h2>
+<div class="code">int[] a = { 5, 10, 15, 20 };
+a[2] = 99;
+Console.WriteLine(a[0] + a[2]);
+Console.WriteLine(a.Length);</div>
+<p style="margin:10px 0 4px">First line prints: <input id="p1" type="number"> Second line prints: <input id="p2" type="number"></p>
+<button class="b" id="chk">Check</button> <span id="res"></span></div>
+
+<script>
+var data=[95,87,88,89,90],sel=0,log=[];
+var boxes=document.getElementById('boxes'),out=document.getElementById('out');
+function draw(){
+  document.getElementById('decl').textContent='int[] scores = { '+data.join(', ')+' };';
+  boxes.innerHTML='';
+  data.forEach(function(v,i){
+    var b=document.createElement('button');b.className='box'+(i===sel?' sel':'');
+    b.innerHTML='<span class="v">'+v+'</span><span class="i">['+i+']</span>';
+    b.onclick=function(){sel=i;draw()};boxes.appendChild(b);
+  });
+  document.getElementById('selI').textContent=sel;
+}
+function say(t,e){log.push((e?'! ':'')+t);if(log.length>6)log.shift();out.textContent=log.join('\n')}
+document.getElementById('read').onclick=function(){say('scores['+sel+'] → '+data[sel])};
+document.getElementById('write').onclick=function(){
+  var v=parseInt(document.getElementById('nv').value,10);
+  if(isNaN(v)){say('Type a whole number first.',1);return}
+  data[sel]=v;draw();say('scores['+sel+'] = '+v+';')};
+document.getElementById('len').onclick=function(){say('scores.Length → '+data.length)};
+document.getElementById('oob').onclick=function(){say('scores[5] → IndexOutOfRangeException: the last index is '+(data.length-1)+'.',1)};
+document.getElementById('chk').onclick=function(){
+  var a=document.getElementById('p1').value,b=document.getElementById('p2').value,r=document.getElementById('res');
+  if(a===''||b===''){r.textContent='Fill both answers.';r.className='no';return}
+  if(+a===104&&+b===4){r.textContent='Correct! 5 + 99 = 104, and 4 boxes.';r.className='ok'}
+  else{r.textContent='Not yet. Remember a[2] is the THIRD box, and line 2 changed it.';r.className='no'}};
+draw();
+</script></body></html>
